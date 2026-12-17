@@ -167,35 +167,32 @@ check_links: | envvar stop
 ## Check spelling on content
 check_spelling: | envvar stop
 	@echo "${GREEN}Makefile: Check spelling on site content${RESET}"
-	${DEBUG}if [ ! -e "./yaspeller.json" ]; then \
-		echo "${WHITE}Downloading Dictionary file: https://raw.githubusercontent.com/kubevirt/project-infra/main/images/yaspeller/.yaspeller.json${RESET}"; \
-		if ! `curl -f -s https://raw.githubusercontent.com/kubevirt/project-infra/main/images/yaspeller/.yaspeller.json -o yaspeller.json`; then \
-			echo "${RED}ERROR: Unable to curl yaspeller dictionary file... exiting!${RESET}"; \
-			exit 2; \
+	${DEBUG}REMOTE=""; \
+	for i in cspell.json kubevirt-words.txt; do \
+		if [ ! -e "./$${i}" ]; then \
+			echo "${WHITE}Downloading file: https://raw.githubusercontent.com/kubevirt/project-infra/main/images/cspell/$${i}${RESET}"; \
+			if ! `curl -f -s https://raw.githubusercontent.com/kubevirt/project-infra/main/images/cspell/$${i} -o $${i}`; then \
+				echo "${RED}ERROR: Unable to curl $${i}... exiting!${RESET}"; \
+				rm -f $${REMOTE} > /dev/null 2>&1; \
+				exit 2; \
+			fi; \
+			REMOTE="$${REMOTE} $${i}"; \
 		else \
-			echo "${WHITE}Dictionary file updated${RESET}"; \
-			echo; \
-			REMOTE=1; \
+			echo "Using local file: ./$${i}"; \
+			echo "Be sure to add changes to upstream: kubevirt/project-infra/main/images/cspell/$${i}"; \
 		fi; \
-	else \
-		echo "YASPELLER file: ./yaspeller.json"; \
-		echo "Be sure to add changes to upstream: kubevirt/project-infra/main/images/yaspeller/.yaspeller.json"; \
-		echo; \
-	fi; \
-	if `jq -C  . yaspeller.json > /dev/null 2>&1`; then \
-		${CONTAINER_ENGINE} run \
-			-it \
-			--rm \
-			--name userguide \
-			-v ${PWD}:/srv:ro${SELINUX_ENABLED} \
-			-v ${PWD}/yaspeller.json:/srv/yaspeller.json:ro${SELINUX_ENABLED} \
-			--workdir=/srv ${IMGTAG} \
-			/bin/bash -c 'yaspeller -c /srv/yaspeller.json --only-errors --ignore-tags iframe,img,code,kbd,object,samp,script,style,var /srv' | sed -e 's/\/srv/./g'; \
-	else \
-		echo "${RED}ERROR: yaspeller dictionary file does not exist or is invalid json ${RESET}"; \
-		exit 1; \
-	fi; \
-	if [ "$${REMOTE}" ]; then rm -f yaspeller.json > /dev/null 2>&1; fi
+	done; \
+	echo; \
+	${CONTAINER_ENGINE} run \
+		-it \
+		--rm \
+		--name userguide \
+		-v ${PWD}:/srv:ro${SELINUX_ENABLED} \
+		--workdir=/srv ${IMGTAG} \
+		/bin/bash -c 'cspell --no-progress -c cspell.json "**/*.{md,html}"'; \
+	RETVAL=$$?; \
+	if [ "$${REMOTE}" ]; then rm -f $${REMOTE} > /dev/null 2>&1; fi; \
+	exit $${RETVAL}
 
 
 ## Run site.  App available @ http://0.0.0.0:8000

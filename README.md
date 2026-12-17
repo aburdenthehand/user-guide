@@ -85,12 +85,10 @@ Targets:
   check_links            Check external and internal links
   check_spelling         Check spelling on site content
   build_img  Build image: userguide
-  build_image_yaspeller  Build image: yaspeller
   build                  Build site. This target should only be used by Prow jobs.
   run                    Run site.  App available @ http://0.0.0.0:8000
   status                 Container status
   stop                   Stop site
-  stop_yaspeller         Stop yaspeller image
 ```
 
 ### Environment Variables
@@ -113,17 +111,13 @@ Targets:
 
 * check_links: HTMLProofer is used to check any links to external websites as we as any cross-page links
 
-* check_spelling: yaspeller is used to check spelling.  Feel free to update to the dictionary file as needed (`kubevirt/project-infra/images/yaspeller/.yaspeller.json`).
+* check_spelling: cspell is used to check spelling.  The shared configuration and dictionary are downloaded from `kubevirt/project-infra/images/cspell/` unless local `cspell.json` or `kubevirt-words.txt` files exist.  Feel free to update the dictionary file as needed (`kubevirt/project-infra/images/cspell/kubevirt-words.txt`).
 
 * build_img: mkdocs project does not provide a container image.  Use this target to build an image packed with python and mkdocs app.  ./docs will be mounted.  ./site will be mounted as tmpfs...changes here are lost.
-
-* build_image_yaspeller: yaspeller project does not provide a container image.  Use this target to Build an image packed with nodejs and yaspeller app.  ./docs will be mounted.  yaspeller will check content for spelling and other bad forms of English.
 
 * status: Basically `${BUILD_ENGINE} ps` for an easy way to see what's running.
 
 * stop: Stop container and app
-
-* stop_yaspeller: Sometimes yaspeller goes bonkers.  Stop it here.
 
 ## Getting help
 
