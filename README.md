@@ -111,7 +111,7 @@ Targets:
 
 * check_links: HTMLProofer is used to check any links to external websites as we as any cross-page links
 
-* check_spelling: cspell is used to check spelling.  The shared configuration and dictionary are downloaded from `kubevirt/project-infra/images/cspell/` unless local `cspell.json` or `kubevirt-words.txt` files exist.  Feel free to update the dictionary file as needed (`kubevirt/project-infra/images/cspell/kubevirt-words.txt`).
+* check_spelling: cspell is used to check spelling. If your local image predates the switch to `cspell`, run `make build_img` once before `make check_spelling`. The shared configuration and dictionary are downloaded from `kubevirt/project-infra/images/cspell/` unless local `cspell.json` or `kubevirt-words.txt` files exist.  Feel free to update the dictionary file as needed (`kubevirt/project-infra/images/cspell/kubevirt-words.txt`).
 
 * build_img: mkdocs project does not provide a container image.  Use this target to build an image packed with python and mkdocs app.  ./docs will be mounted.  ./site will be mounted as tmpfs...changes here are lost.
 
